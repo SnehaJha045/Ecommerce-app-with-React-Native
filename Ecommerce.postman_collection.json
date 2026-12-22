@@ -1,0 +1,426 @@
+{
+  "info": {
+    "_postman_id": "d0adc8cc-68ac-4d34-abd3-88fc483eded9",
+    "name": "Ecommerce",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54709003",
+    "_collection_link": "https://go.postman.co/collection/54709003-d0adc8cc-68ac-4d34-abd3-88fc483eded9?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "user",
+      "item": [
+        {
+          "name": "user register",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Mandeep Acharya\",\r\n  \"email\": \"Mandeep@gmail.com\",\r\n  \"phone\": \"9812345678\",\r\n  \"password\": \"Mandeep@gmail.com\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "user login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const token = res.data?.access_token || res.data?.accessToken;",
+                  "",
+                  "if (pm.response.code >= 200 && pm.response.code < 300 && token) {",
+                  "    pm.environment.set(\"accessToken\", token);",
+                  "    console.log(\"Customer token applied to Product requests\");",
+                  "} else {",
+                  "    console.warn(\"Customer login failed: no res.data.access_token\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"Mandeep@gmail.com\",\n   \"password\": \"Mandeep@gmail.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "all product Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const token = res.data?.access_token;",
+                  "",
+                  "if (pm.response.code >= 200 && pm.response.code < 300 && token) {",
+                  "    pm.environment.set(\"admin_token\", token);",
+                  "    pm.environment.set(\"accessToken\", token);",
+                  "",
+                  "    console.log(\"Admin token updated successfully\");",
+                  "} else {",
+                  "    console.warn(\"Admin token not found\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "admin setup",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "admin login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "const token = res.data?.access_token || res.data?.accessToken;",
+              "",
+              "if (pm.response.code >= 200 && pm.response.code < 300 && token) {",
+              "    pm.environment.set(\"accessToken\", token);",
+              "    pm.environment.set(\"adminToken\", token);",
+              "    console.log(\"Admin token applied to Product requests\");",
+              "} else {",
+              "    console.warn(\"Admin login failed: no res.data.access_token\");",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@123456\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "all product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "const token = res.data?.access_token;",
+              "",
+              "if (pm.response.code >= 200 && pm.response.code < 300 && token) {",
+              "    pm.environment.set(\"admin_token\", token);",
+              "    pm.environment.set(\"accessToken\", token);",
+              "",
+              "    console.log(\"Admin token updated successfully\");",
+              "} else {",
+              "    console.warn(\"Admin token not found\");",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/products",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "one product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "const token = res.data?.access_token;",
+              "",
+              "if (pm.response.code >= 200 && pm.response.code < 300 && token) {",
+              "    pm.environment.set(\"admin_token\", token);",
+              "    pm.environment.set(\"accessToken\", token);",
+              "",
+              "    console.log(\"Admin token updated successfully\");",
+              "} else {",
+              "    console.warn(\"Admin token not found\");",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/products",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "product create",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "const token = res.data?.access_token;",
+              "",
+              "if (pm.response.code >= 200 && pm.response.code < 300 && token) {",
+              "    pm.environment.set(\"admin_token\", token);",
+              "    pm.environment.set(\"accessToken\", token);",
+              "",
+              "    console.log(\"Admin token updated successfully\");",
+              "} else {",
+              "    console.warn(\"Admin token not found\");",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/products",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "update product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "const token = res.data?.access_token;",
+              "",
+              "if (pm.response.code >= 200 && pm.response.code < 300 && token) {",
+              "    pm.environment.set(\"admin_token\", token);",
+              "    pm.environment.set(\"accessToken\", token);",
+              "",
+              "    console.log(\"Admin token updated successfully\");",
+              "} else {",
+              "    console.warn(\"Admin token not found\");",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Updated Dell Laptop\",\r\n  \"description\": \"Updated product description\",\r\n  \"price\": \"1400\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/products/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "update product Copy",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "const token = res.data?.access_token;",
+              "",
+              "if (pm.response.code >= 200 && pm.response.code < 300 && token) {",
+              "    pm.environment.set(\"admin_token\", token);",
+              "    pm.environment.set(\"accessToken\", token);",
+              "",
+              "    console.log(\"Admin token updated successfully\");",
+              "} else {",
+              "    console.warn(\"Admin token not found\");",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/products/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "access_token",
+      "value": ""
+    }
+  ]
+}

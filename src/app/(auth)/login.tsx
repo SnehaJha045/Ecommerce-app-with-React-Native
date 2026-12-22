@@ -1,20 +1,77 @@
+
+import React, { useState } from 'react';
+
 import {
     View,
     Text,
-    TextInput,
-    TouchableOpacity,
-    StyleSheet,
     ScrollView,
-    StatusBar
+    StatusBar,
+    TouchableOpacity,
+    Alert,
 } from 'react-native';
 
-import { Ionicons, FontAwesome } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+
+import AuthHeader from '../../components/common/AuthHeader';
+import CustomInput from '../../components/common/CustomInput';
+import CustomButton from '../../components/common/CustomButton';
+import SocialLogin from '../../components/common/SocialLogin';
+
+import { authStyles as styles } from '../../styles/authStyles';
+import home from '../(tabs)/home';
+import { useAuth } from '@/context/AuthContext';
 
 export default function LoginScreen() {
 
     const router = useRouter();
+
+    // Form states
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+
+    const { login } = useAuth();
+
+
+     // Loading state
+    const [loading, setLoading] = useState(false);
+
+
+    // LOGIN FUNCTION
+    const handleLogin = async () => {
+
+        if (loading) return;
+
+        // Check empty fields
+        if (!email.trim() || !password) {
+            Alert.alert('Error', 'Please enter email and password.');
+            return;
+        }
+
+        // Email validation
+        const emailRegex = /^[a-z0-9._%+-]+@gmail\.com$/;
+
+        if (!emailRegex.test(email.trim())) {
+            Alert.alert(
+                'Invalid Email',
+                'Please enter a valid lowercase Gmail address.'
+            );
+            return;
+        }
+     try {
+    setLoading(true);
+    await login(email.trim().toLowerCase(), password);
+    router.replace('/(tabs)/home');
+  } catch (error) {
+    Alert.alert(
+      'Login Failed',
+      error instanceof Error ? error.message : 'Something went wrong.'
+    );
+  } finally {
+    setLoading(false);
+  }
+};
+
 
     return (
         <SafeAreaView style={styles.container}>
@@ -31,23 +88,12 @@ export default function LoginScreen() {
                 <View style={styles.topBackground} />
 
                 {/* Header */}
-                <View style={styles.header}>
-
-                    <TouchableOpacity
-                        onPress={() => router.back()}
-                        style={styles.backButton}
-                    >
-                        <Ionicons
-                            name="chevron-back"
-                            size={25}
-                            color="#304B78"
-                        />
-                    </TouchableOpacity>
-
-                </View>
+                <AuthHeader
+                    onBack={() => router.back()}
+                />
 
                 {/* Heading */}
-                <View style={styles.headingContainer}>
+                <View style={styles.loginHeadingContainer}>
 
                     <Text style={styles.heading}>
                         Welcome Back!
@@ -60,101 +106,43 @@ export default function LoginScreen() {
                 </View>
 
                 {/* Email Input */}
-                <View style={styles.inputContainer}>
-
-                    <Ionicons
-                        name="mail"
-                        size={21}
-                        color="#668CCB"
-                    />
-
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Email Address"
-                        placeholderTextColor="#8498B5"
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                    />
-
-                </View>
+                <CustomInput
+                    icon="mail"
+                    placeholder="Email Address"
+                    keyboardType="email-address"
+                    value={email}
+                    onChangeText={setEmail}
+                />
 
                 {/* Password Input */}
-                <View style={styles.inputContainer}>
-
-                    <Ionicons
-                        name="lock-closed"
-                        size={21}
-                        color="#668CCB"
-                    />
-
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Password"
-                        placeholderTextColor="#8498B5"
-                        secureTextEntry
-                    />
-
-                    <TouchableOpacity>
-                        <Ionicons
-                            name="eye-off-outline"
-                            size={21}
-                            color="#668CCB"
-                        />
-                    </TouchableOpacity>
-
-                </View>
+                <CustomInput
+                    icon="lock-closed"
+                    placeholder="Password"
+                    secureTextEntry
+                    showPasswordToggle
+                    value={password}
+                    onChangeText={setPassword}
+                />
 
                 {/* Forgot Password */}
-                <TouchableOpacity style={styles.forgotContainer}>
+                <TouchableOpacity
+                    style={styles.forgotContainer}
+                >
                     <Text style={styles.forgotText}>
                         Forgot Password?
                     </Text>
                 </TouchableOpacity>
 
                 {/* Login Button */}
-                <TouchableOpacity style={styles.loginButton}>
-                    <Text style={styles.loginButtonText}>
-                        Login
-                    </Text>
-                </TouchableOpacity>
-
-                {/* Divider */}
-                <View style={styles.dividerContainer}>
-
-                    <View style={styles.divider} />
-
-                    <Text style={styles.dividerText}>
-                        or continue with
-                    </Text>
-
-                    <View style={styles.divider} />
-
-                </View>
+                <CustomButton
+                    title={loading ? 'Logging in...' : 'Login'}
+                    onPress={handleLogin}
+                />
 
                 {/* Social Login */}
-                <View style={styles.socialContainer}>
+                <SocialLogin />
 
-                    {/* Google */}
-                    <TouchableOpacity style={styles.socialButton}>
-                        <FontAwesome
-                            name="google"
-                            size={23}
-                            color="#4285F4"
-                        />
-                    </TouchableOpacity>
-
-                    {/* Apple */}
-                    <TouchableOpacity style={styles.socialButton}>
-                        <Ionicons
-                            name="logo-apple"
-                            size={25}
-                            color="#000000"
-                        />
-                    </TouchableOpacity>
-
-                </View>
-
-                {/* Register Link */}
+                {/* Register Navigation */}
                 <View style={styles.signupContainer}>
 
                     <Text style={styles.signupQuestion}>
@@ -179,183 +167,3 @@ export default function LoginScreen() {
         </SafeAreaView>
     );
 }
-
-const styles = StyleSheet.create({
-
-    container: {
-        flex: 1,
-        backgroundColor: '#F5F9FF',
-    },
-
-    scrollContent: {
-        flexGrow: 1,
-        paddingHorizontal: 25,
-        paddingBottom: 25,
-    },
-
-    // Top Background
-    topBackground: {
-        position: 'absolute',
-        top: -150,
-        left: -100,
-        width: 400,
-        height: 350,
-        backgroundColor: '#DCEAFF',
-        borderRadius: 180,
-    },
-
-    // Header
-    header: {
-        height: 125,
-        justifyContent: 'flex-start',
-    },
-
-    backButton: {
-        marginTop: 12,
-        width: 35,
-        height: 35,
-        justifyContent: 'center',
-    },
-
-    // Heading
-    headingContainer: {
-        alignItems: 'flex-start',
-        marginBottom: 30,
-    },
-
-    heading: {
-        fontSize: 30,
-        fontWeight: 'bold',
-        color: '#243F78',
-    },
-
-    subHeading: {
-        fontSize: 17,
-        color: '#647A9E',
-        marginTop: 5,
-    },
-
-    // Input Fields
-    inputContainer: {
-        width: '100%',
-        height: 60,
-        borderWidth: 1.3,
-        borderColor: '#D5E3F5',
-        borderRadius: 17,
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 17,
-        marginBottom: 17,
-        backgroundColor: '#FFFFFF',
-    },
-
-    input: {
-        flex: 1,
-        fontSize: 15,
-        color: '#304B78',
-        marginLeft: 14,
-    },
-
-    // Forgot Password
-    forgotContainer: {
-        width: '100%',
-        alignItems: 'flex-end',
-        marginTop: -3,
-        marginBottom: 25,
-    },
-
-    forgotText: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: '#527FCB',
-    },
-
-    // Login Button
-    loginButton: {
-        width: '100%',
-        height: 58,
-        backgroundColor: '#527FCB',
-        borderRadius: 17,
-        justifyContent: 'center',
-        alignItems: 'center',
-        elevation: 3,
-    },
-
-    loginButtonText: {
-        color: '#FFFFFF',
-        fontSize: 19,
-        fontWeight: 'bold',
-    },
-
-    // Divider
-    dividerContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginTop: 25,
-        marginBottom: 17,
-    },
-
-    divider: {
-        flex: 1,
-        height: 1,
-        backgroundColor: '#D5E3F5',
-    },
-
-    dividerText: {
-        fontSize: 13,
-        color: '#647A9E',
-        marginHorizontal: 12,
-    },
-
-    // Social Buttons
-    socialContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        gap: 18,
-    },
-
-    socialButton: {
-        width: 65,
-        height: 48,
-        backgroundColor: '#FFFFFF',
-        borderWidth: 1,
-        borderColor: '#D5E3F5',
-        borderRadius: 13,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-
-    // Sign Up Link
-    signupContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 25,
-        width: '100%',
-    },
-
-    signupQuestion: {
-        fontSize: 14,
-        color: '#647A9E',
-        marginRight: 5,
-    },
-
-    signupText: {
-        fontSize: 14,
-        fontWeight: 'bold',
-        color: '#527FCB',
-    },
-
-    // Bottom Background
-    bottomBackground: {
-        position: 'absolute',
-        bottom: -90,
-        right: -100,
-        width: 300,
-        height: 180,
-        borderRadius: 150,
-        backgroundColor: '#DCEAFF',
-        zIndex: -1,
-    },
-
-});
